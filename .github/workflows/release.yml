@@ -38,10 +38,17 @@ jobs:
           ./dist/keyparity-linux-x64 --version
       - name: Checksums
         working-directory: dist
-        run: sha256sum * > SHA256SUMS
+        run: sha256sum -- * > SHA256SUMS
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        id: attest
         with:
           subject-path: dist/*
+      # The bundle on the release lets anyone verify offline, and it's what Scorecard's
+      # Signed-Releases check looks for.
+      - name: Attach the attestation bundle
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: cp "$BUNDLE" dist/attestation.sigstore.json
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
