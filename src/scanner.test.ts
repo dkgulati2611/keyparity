@@ -105,3 +105,12 @@ test("scanDir works with a relative root like the default '.'", async () => {
     process.chdir(cwd);
   }
 });
+
+test("a file with 40,000 references scans in well under a second", () => {
+  const source = Array.from({ length: 40_000 }, (_, i) => `x = process.env.NAME_${i};`).join("\n");
+  const start = performance.now();
+  const refs = findRefs(source, "big.ts");
+  expect(performance.now() - start).toBeLessThan(1000);
+  expect(refs).toHaveLength(40_000);
+  expect(refs[39_999]!.line).toBe(40_000);
+});

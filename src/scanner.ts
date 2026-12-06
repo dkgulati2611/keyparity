@@ -39,6 +39,19 @@ const SKIP = ["node_modules", "dist", ".git"];
 /** Test files and fixtures mention env var names as data, not as config the app reads. */
 export const TEST_GLOBS = ["**/*.test.*", "**/*.spec.*", "**/__tests__/**", "**/fixtures/**", "**/testdata/**"];
 
+/**
+ * Line numbers for hits sorted by position, counted in one pass over the source.
+ * Recounting from the top for each hit made a file with many references take minutes.
+ */
+export function withLines(hits: { name: string; index: number }[], source: string, file: string): Ref[] {
+  let line = 1;
+  let pos = 0;
+  return hits.map(({ name, index }) => {
+    for (; pos < index; pos++) if (source.charCodeAt(pos) === 10) line++;
+    return { name, file, line };
+  });
+}
+
 /** Every env var reference in one file's source, in order of position. */
 export function findRefs(source: string, file: string): Ref[] {
   const patterns = PATTERNS[file.split(".").pop() ?? ""];
@@ -47,9 +60,7 @@ export function findRefs(source: string, file: string): Ref[] {
   for (const pattern of patterns) {
     for (const m of source.matchAll(pattern)) hits.push({ name: m[1]!, index: m.index });
   }
-  return hits
-    .sort((a, b) => a.index - b.index)
-    .map(({ name, index }) => ({ name, file, line: source.slice(0, index).split("\n").length }));
+  return withLines(hits.sort((a, b) => a.index - b.index), source, file);
 }
 
 /** Every env var reference under root, grouped by name. File paths are relative to root. */

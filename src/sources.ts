@@ -1,5 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
-import type { Ref } from "./scanner.ts";
+import { withLines, type Ref } from "./scanner.ts";
 
 // Provided by GitHub Actions in every run, so it's never a secret anyone has to set.
 const BUILT_IN = new Set(["GITHUB_TOKEN"]);
@@ -7,9 +7,8 @@ const SECRET = /\$\{\{\s*secrets\.([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
 
 /** Secrets a workflow file reads through ${{ secrets.NAME }}. */
 export function findWorkflowSecrets(source: string, file: string): Ref[] {
-  return [...source.matchAll(SECRET)]
-    .filter((m) => !BUILT_IN.has(m[1]!))
-    .map((m) => ({ name: m[1]!, file, line: source.slice(0, m.index).split("\n").length }));
+  const hits = [...source.matchAll(SECRET)].filter((m) => !BUILT_IN.has(m[1]!)).map((m) => ({ name: m[1]!, index: m.index }));
+  return withLines(hits, source, file);
 }
 
 /** Every secret the repo's workflows read, grouped by name. */
