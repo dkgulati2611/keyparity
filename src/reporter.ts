@@ -10,6 +10,10 @@ const GROUPS: { status: Status; title: string; color: "red" | "yellow" | "dim" |
   { status: "synced", title: "Synced", color: "green" },
 ];
 
+// A file name can hold any byte but / and NUL. Printed raw, one with ESC or a newline could
+// rewrite the terminal or start a fake "::error::" line in a CI log.
+const safe = (s: string) => s.replace(/[\x00-\x1f\x7f-\x9f]/g, "?");
+
 /** The audit as a readable report. Names only: there are no values to print. */
 export function render(result: AuditResult, color: boolean): string {
   const c = createColors(color);
@@ -25,7 +29,7 @@ export function render(result: AuditResult, color: boolean): string {
     const width = Math.max(...entries.map((e) => e.name.length));
     for (const e of entries) {
       const first = e.refs[0];
-      const at = first ? `${first.file}:${first.line}${e.refs.length > 1 ? ` +${e.refs.length - 1}` : ""}` : "not referenced";
+      const at = first ? `${safe(first.file)}:${first.line}${e.refs.length > 1 ? ` +${e.refs.length - 1}` : ""}` : "not referenced";
       const why = e.missingFrom.length ? `  missing from ${e.missingFrom.map((m) => where[m]).join(" and ")}` : "";
       lines.push(`  ${e.name.padEnd(width)}  ${c.dim(at)}${why}`);
     }
