@@ -1,3 +1,4 @@
-# Every change asks the owner for review. Changes to CI and repo settings always do.
-* @jamesconwaydev
-/.github/ @jamesconwaydev
+# Every change asks both owners for review, and GitHub requests whichever one did not open the PR.
+# Changes to CI and repo settings always do.
+* @jamesconwaydev @foothillsdigital
+/.github/ @jamesconwaydev @foothillsdigital
