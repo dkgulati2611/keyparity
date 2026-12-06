@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { stat, writeFile } from "node:fs/promises";
 import { Command } from "commander";
 import { isColorSupported } from "picocolors";
 import pkg from "../package.json" with { type: "json" };
@@ -6,6 +6,15 @@ import { runAudit } from "./audit.ts";
 import { render } from "./reporter.ts";
 import { scanDir, TEST_GLOBS } from "./scanner.ts";
 import { buildTemplate } from "./template.ts";
+
+async function validateDirectory(path: string): Promise<void> {
+  try {
+    if ((await stat(path)).isDirectory()) return;
+  } catch (err) {
+    if (!["ENOENT", "ENOTDIR"].includes((err as NodeJS.ErrnoException).code ?? "")) throw err;
+  }
+  throw new Error(`--path ${path} isn't a folder`);
+}
 
 export const program = new Command()
   .name("keyparity")
@@ -24,6 +33,7 @@ program
   .option("--json", "print JSON instead of a report")
   .action(async (opts: { path: string; repo?: string; skipSecrets?: boolean; ignore?: string[]; includeTests?: boolean; strict?: boolean; json?: boolean }) => {
     try {
+      await validateDirectory(opts.path);
       const result = await runAudit({ path: opts.path, repo: opts.repo, skipSecrets: opts.skipSecrets, ignore: opts.ignore, includeTests: opts.includeTests });
       console.log(opts.json ? JSON.stringify(result, null, 2) : render(result, isColorSupported));
       if (opts.strict && result.entries.some((e) => e.status === "ci-missing" || e.status === "local-missing")) {
@@ -41,16 +51,21 @@ program
   .option("--path <dir>", "folder to scan", ".")
   .option("--write", "write .env.example in that folder (never overwrites)")
   .action(async (opts: { path: string; write?: boolean }) => {
-    const body = buildTemplate([...(await scanDir(opts.path, TEST_GLOBS)).keys()]);
-    if (!opts.write) return void process.stdout.write(body);
     const file = `${opts.path}/.env.example`;
     try {
+      await validateDirectory(opts.path);
+      const body = buildTemplate([...(await scanDir(opts.path, TEST_GLOBS)).keys()]);
+      if (!opts.write) return void process.stdout.write(body);
       // "wx" creates the file only if it doesn't exist, in one step.
       await writeFile(file, body, { flag: "wx" });
       console.log(`Wrote ${file}`);
     } catch (err) {
-      if ((err as { code?: string }).code !== "EEXIST") throw err;
-      console.error(`${file} already exists. keyparity won't overwrite it. Run without --write to see the output.`);
-      process.exitCode = 1;
+      if ((err as { code?: string }).code === "EEXIST") {
+        console.error(`${file} already exists. keyparity won't overwrite it. Run without --write to see the output.`);
+        process.exitCode = 1;
+      } else {
+        console.error((err as Error).message);
+        process.exitCode = 2;
+      }
     }
   });
