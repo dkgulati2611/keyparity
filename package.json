@@ -12,7 +12,7 @@
     "picomatch": "^4.0.7"
   },
   "version": "0.1.2",
-  "description": "Check that every env var your code uses is in .env.example and GitHub Secrets. Reads names only, never values.",
+  "description": "Check the env vars your code reads against .env.example and GitHub secrets. Reads names only, never values.",
   "license": "MIT",
   "bin": {
     "keyparity": "dist/cli.js"
