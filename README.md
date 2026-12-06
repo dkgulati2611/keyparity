@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/assets/header.png" alt="keyparity: every env var your code reads, checked against .env.example and GitHub Secrets. Names only." width="100%"></p>
+
 # keyparity
 
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16475/badge)](https://www.bestpractices.dev/projects/16475)
@@ -50,11 +52,15 @@ Synced, as far as checked (2)
 GitHub secrets weren't checked.
 ```
 
-It reads env vars from JavaScript and TypeScript (`process.env`, `Bun.env`, `import.meta.env`), Python (`os.environ`, `os.getenv`), Go (`os.Getenv`, `os.LookupEnv`), Rust (`env::var`), Ruby (`ENV[]`, `ENV.fetch`) and GitHub Actions workflows (`${{ secrets.NAME }}`). Test files and fixtures are skipped unless you pass `--include-tests`. Run `keyparity audit --help` for every flag.
+It reads env vars from JavaScript and TypeScript (`process.env`, `Bun.env`, `import.meta.env`), Python (`os.environ`, `os.environ.get`, `os.getenv`), Go (`os.Getenv`, `os.LookupEnv`), Rust (`env::var`, `env::var_os`), Ruby (`ENV[]`, `ENV.fetch`) and GitHub Actions workflows (`${{ secrets.NAME }}`). Test files and fixtures are skipped unless you pass `--include-tests`. No `.env.example`? It reads `.env.template` instead. Add `--json` for output a script can read. Exit codes are 0 when nothing's missing, 1 when `--strict` finds a gap, and 2 when keyparity couldn't run. Run `keyparity audit --help` for every flag, or see [Usage](https://github.com/keyparity/keyparity/wiki/Usage) in the wiki.
+
+## Docs and help
+
+The [wiki](https://github.com/keyparity/keyparity/wiki) is keyparity's home on the web: install, every flag, running it in CI, how the scanner decides what counts, and an FAQ. Got a question, or an idea that isn't an issue yet? Ask in [Discussions](https://github.com/keyparity/keyparity/discussions). What's coming next lives in the [milestones](https://github.com/keyparity/keyparity/milestones).
 
 ## Contributing
 
-Issues and ideas are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To work on it locally, you need [Bun](https://bun.sh):
+Issues and ideas are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and if you're new, start with a [good first issue](https://github.com/keyparity/keyparity/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22). To work on it locally, you need [Bun](https://bun.sh):
 
 ```sh
 bun install

@@ -24,7 +24,7 @@
     "type": "git",
     "url": "git+https://github.com/keyparity/keyparity.git"
   },
-  "homepage": "https://github.com/keyparity/keyparity#readme",
+  "homepage": "https://github.com/keyparity/keyparity/wiki",
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",

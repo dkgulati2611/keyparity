@@ -15,6 +15,10 @@ Thanks for helping. Here's how to get a change in without surprises.
 - If your PR comes from a fork, its CI waits until a maintainer has read the diff and approved the run. That's normal, not a sign anything's wrong.
 - If `main` moves on, click **Update branch** on your PR. We won't push to your branch.
 
+## AI help
+
+AI-assisted contributions are welcome. You're responsible for every line you submit: read it, test it, and be ready to explain it.
+
 ## When a pull request goes quiet
 
 If a PR has had no activity for 30 days, a maintainer checks in. At 60 days we either close it or finish it ourselves and credit you. There's no stale bot.

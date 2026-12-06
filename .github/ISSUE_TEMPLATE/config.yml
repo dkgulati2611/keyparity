@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Docs
+    url: https://github.com/keyparity/keyparity/wiki
+    about: Install, every flag, CI set-up and an FAQ.
   - name: Questions
     url: https://github.com/keyparity/keyparity/discussions
     about: Ask a question or float an idea before it becomes an issue.
