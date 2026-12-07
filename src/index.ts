@@ -49,12 +49,15 @@ program
   .command("generate-template")
   .description("Print a .env.example listing every env var the code reads")
   .option("--path <dir>", "folder to scan", ".")
+  .option("--ignore <glob...>", "skip files matching these globs")
+  .option("--include-tests", "also scan test files and fixtures (skipped by default)")
   .option("--write", "write .env.example in that folder (never overwrites)")
-  .action(async (opts: { path: string; write?: boolean }) => {
+  .action(async (opts: { path: string; write?: boolean; ignore?: string[]; includeTests?: boolean }) => {
     const file = `${opts.path}/.env.example`;
     try {
       await validateDirectory(opts.path);
-      const body = buildTemplate([...(await scanDir(opts.path, TEST_GLOBS)).keys()]);
+      const ignore = [...(opts.includeTests ? [] : TEST_GLOBS), ...(opts.ignore ?? [])];
+      const body = buildTemplate([...(await scanDir(opts.path, ignore)).keys()]);
       if (!opts.write) return void process.stdout.write(body);
       // "wx" creates the file only if it doesn't exist, in one step.
       await writeFile(file, body, { flag: "wx" });

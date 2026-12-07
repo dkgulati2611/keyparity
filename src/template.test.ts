@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseTemplate } from "./sources.ts";
@@ -21,6 +21,41 @@ test("CLI prints the template for a folder, from code references only", async ()
   const out = await new Response(proc.stdout).text();
   expect(await proc.exited).toBe(0);
   expect(parseTemplate(out)).toEqual(["API_KEY", "DB_URL"]); // DEPLOY_TOKEN is a CI secret, not a local var
+});
+
+test("CLI applies --ignore and --include-tests together", async () => {
+  const root = await mkdtemp(join(tmpdir(), "keyparity-flags-"));
+  try {
+    await mkdir(join(root, "ignored"));
+    await writeFile(join(root, "app.ts"), "process.env.APP_KEY");
+    await writeFile(join(root, "app.test.ts"), "process.env.TEST_KEY");
+    await writeFile(join(root, "ignored", "other.ts"), "process.env.IGNORED_KEY");
+
+    const defaults = cli("generate-template", "--path", root);
+    const defaultOutput = await new Response(defaults.stdout).text();
+    expect(await defaults.exited).toBe(0);
+    expect(parseTemplate(defaultOutput)).toEqual(["APP_KEY", "IGNORED_KEY"]);
+
+    const ignored = cli("generate-template", "--path", root, "--ignore", "ignored/**");
+    const ignoredOutput = await new Response(ignored.stdout).text();
+    expect(await ignored.exited).toBe(0);
+    expect(parseTemplate(ignoredOutput)).toEqual(["APP_KEY"]);
+
+    const included = cli("generate-template", "--path", root, "--include-tests", "--ignore", "ignored/**");
+    const includedOutput = await new Response(included.stdout).text();
+    expect(await included.exited).toBe(0);
+    expect(parseTemplate(includedOutput)).toEqual(["APP_KEY", "TEST_KEY"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("generate-template help lists scan options", async () => {
+  const proc = cli("generate-template", "--help");
+  const output = await new Response(proc.stdout).text();
+  expect(await proc.exited).toBe(0);
+  expect(output).toContain("--ignore <glob...>");
+  expect(output).toContain("--include-tests");
 });
 
 test("CLI --write creates .env.example, and refuses to overwrite one", async () => {
