@@ -57,6 +57,8 @@ It reads env vars from JavaScript and TypeScript (`process.env`, `Bun.env`, `imp
 
 No `.env.example`? It reads `.env.template` instead. Add `--json` for output a script can read. It exits 0 when the audit ran, 1 when `--strict` finds a missing name, and 2 when it couldn't run. Run `keyparity audit --help` for every flag, or see [Usage](https://github.com/keyparity/keyparity/wiki/Usage) in the wiki.
 
+`audit` reads an optional `keyparity.json` in the scanned folder. In CI, treat this file as untrusted when checking out external pull requests: its `repo` setting selects which repository's secret and variable names are listed using the workflow's GitHub credentials. Pass an explicit `--repo` to override it.
+
 ## Docs and help
 
 The [wiki](https://github.com/keyparity/keyparity/wiki) is keyparity's home on the web: install, every flag, running it in CI, how the scanner decides what counts, and an FAQ. Got a question, or an idea that isn't an issue yet? Ask in [Discussions](https://github.com/keyparity/keyparity/discussions). What's coming next lives in the [milestones](https://github.com/keyparity/keyparity/milestones).

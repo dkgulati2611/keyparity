@@ -33,6 +33,7 @@ program
   .option("--ignore <glob...>", "skip files matching these globs")
   .option("--ignore-name <name...>", "exclude these exact names from the audit")
   .option("--include-tests", "also scan test files and fixtures (skipped by default)")
+  .option("--no-include-tests", "skip test files and fixtures, overriding the config file")
   .option("--strict", "exit 1 if anything is missing, to fail CI")
   .option("--json", "print JSON instead of a report")
   .action(async (opts: { path: string; repo?: string; skipSecrets?: boolean; org?: boolean; env?: string[]; ignore?: string[]; ignoreName?: string[]; includeTests?: boolean; strict?: boolean; json?: boolean }) => {

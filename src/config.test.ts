@@ -40,3 +40,22 @@ test("CLI flags override config and ignored names leave strict results", async (
     expect(await invalid.exited).toBe(2);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test("--no-include-tests overrides includeTests in the config file", async () => {
+  const root = await mkdtemp(join(tmpdir(), "keyparity-config-"));
+  try {
+    await writeFile(join(root, "app.test.ts"), "process.env.FROM_TEST;");
+    await writeFile(join(root, ".env.example"), "FROM_TEST=");
+    await writeFile(join(root, "keyparity.json"), JSON.stringify({ includeTests: true }));
+    const cli = join(import.meta.dir, "cli.ts");
+    const args = ["bun", cli, "audit", "--path", root, "--skip-secrets", "--json"];
+    const fromFile = Bun.spawn(args, { stdout: "pipe" });
+    const enabled = JSON.parse(await new Response(fromFile.stdout).text());
+    expect(await fromFile.exited).toBe(0);
+    expect(enabled.entries.find((e: { name: string }) => e.name === "FROM_TEST").status).toBe("synced");
+    const overridden = Bun.spawn([...args, "--no-include-tests"], { stdout: "pipe" });
+    const disabled = JSON.parse(await new Response(overridden.stdout).text());
+    expect(await overridden.exited).toBe(0);
+    expect(disabled.entries.find((e: { name: string }) => e.name === "FROM_TEST").status).toBe("unused");
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
