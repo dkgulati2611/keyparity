@@ -33,6 +33,10 @@ export function renderGithub(result: AuditResult, path: string): string {
     }
     const level = entry.status === "ci-missing" ? "error" : "warning";
     const message = escapeMessage(`${entry.name} is missing from ${entry.missingFrom.map((source) => where[source]).join(" and ")}`);
+    if (entry.refs.length === 0) {
+      lines.push(`::${level}::${message}`);
+      continue;
+    }
     for (const ref of entry.refs) {
       const file = relative(root, resolve(path, ref.file)).split(sep).join("/");
       lines.push(`::${level} file=${escapeProperty(file)},line=${ref.line}::${message}`);

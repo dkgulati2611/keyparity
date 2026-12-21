@@ -29,6 +29,18 @@ test("GitHub annotations map statuses and escape paths and messages", () => {
   expect(output).not.toContain("OK");
 });
 
+test("GitHub annotations retain missing entries without references", () => {
+  const output = renderGithub({
+    template: ".env.example", secretsChecked: true,
+    entries: [
+      { name: "SECRET", status: "ci-missing", missingFrom: ["secrets"], refs: [] },
+      { name: "LOCAL", status: "local-missing", missingFrom: ["template"], refs: [] },
+    ],
+  }, app);
+  expect(output).toContain("::error::SECRET is missing from GitHub secrets");
+  expect(output).toContain("::warning::LOCAL is missing from .env.example");
+});
+
 test("CLI supports GitHub annotations, JSON precedence, and rejects invalid formats", async () => {
   const github = cli("audit", "--path", app, "--skip-secrets", "--format", "github");
   expect(await new Response(github.stdout).text()).toContain("::warning file=test/fixtures/app/src/index.ts,line=2::");
