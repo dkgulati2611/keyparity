@@ -24,9 +24,26 @@ test("treats GITHUB_TOKEN as built in, never as a secret to set", () => {
   expect(findWorkflowSecrets("token: ${{ secrets.GITHUB_TOKEN }}", "ci.yml")).toEqual([]);
 });
 
+test("normalizes workflow secret names before excluding the built-in token", () => {
+  const yml = "a: ${{ secrets.deploy_key }}\nb: ${{ secrets.DePlOy_KeY }}\nc: ${{ secrets.github_token }}";
+  expect(findWorkflowSecrets(yml, "ci.yml")).toEqual([
+    { name: "DEPLOY_KEY", file: "ci.yml", line: 1 },
+    { name: "DEPLOY_KEY", file: "ci.yml", line: 2 },
+  ]);
+  expect(parseTemplate("deploy_key=\nDEPLOY_KEY=")).toEqual(["deploy_key", "DEPLOY_KEY"]);
+});
+
 test("parses .env.example keys, ignoring comments, blanks, export and values", () => {
   const text = ["# Database", "DB_URL=postgres://localhost", "", "export API_KEY=", 'QUOTED="a b"', "  SPACED = 1", "not a line"].join("\n");
   expect(parseTemplate(text)).toEqual(["DB_URL", "API_KEY", "QUOTED", "SPACED"]);
+});
+
+test("keeps lower-case and mixed-case .env.example keys as written", () => {
+  expect(parseTemplate(["api_key=", "export db_url=postgres://localhost", "Mixed_Case=1"].join("\n"))).toEqual([
+    "api_key",
+    "db_url",
+    "Mixed_Case",
+  ]);
 });
 
 test("scanWorkflows reads .yml and .yaml under .github/workflows", async () => {
